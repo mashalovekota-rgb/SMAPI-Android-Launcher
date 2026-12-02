@@ -1,4 +1,4 @@
-﻿using Android.App;
+using Android.App;
 using Android.Content.PM;
 using System;
 using System.Linq;
@@ -21,7 +21,6 @@ internal static class GameApkTool
         var playStore = ApkTool.GetPackageInfo(GamePlayStorePackageName);
         var samsung = ApkTool.GetPackageInfo(GameGalaxyStorePackageName);
 
-        //select samsung first, better for debug, test app
         if (samsung != null)
         {
             _currentPackageInfo = samsung;
@@ -42,19 +41,7 @@ internal static class GameApkTool
     {
         get
         {
-            if (CurrentPackageInfo == null)
-                return false;
-
-            //play store
-            if (IsGameFromPlayStore)
-            {
-                var version = CurrentPackageInfo.VersionName;
-                var splitApks = CurrentPackageInfo.ApplicationInfo?.SplitSourceDirs;
-                return splitApks?.Count == 2;
-            }
-
-            //samsung
-            return true;
+            return CurrentPackageInfo != null;
         }
     }
 
@@ -69,16 +56,13 @@ internal static class GameApkTool
                 if (CurrentPackageInfo == null)
                     return null;
 
-                if (IsGameFromPlayStore)
-                    return CurrentPackageInfo.ApplicationInfo.SplitSourceDirs?.FirstOrDefault(path => path.Contains("split_config.arm64"));
-
-                // Samsung: assemblies are in the base APK
-                return BaseApkPath;
+                var split = CurrentPackageInfo.ApplicationInfo?.SplitSourceDirs?.FirstOrDefault(path => path.Contains("split_config.arm64"));
+                return split ?? BaseApkPath;
             }
             catch (Exception ex)
             {
                 ErrorDialogTool.Show(ex, "Error try to get Arm64ApkPath");
-                return null;
+                return BaseApkPath;
             }
         }
     }
@@ -92,17 +76,13 @@ internal static class GameApkTool
                 if (CurrentPackageInfo == null)
                     return null;
 
-                //play store
-                if (IsGameFromPlayStore)
-                    return CurrentPackageInfo.ApplicationInfo.SplitSourceDirs?.First(path => path.Contains("split_content"));
-
-                //samsung
-                return BaseApkPath;
+                var split = CurrentPackageInfo.ApplicationInfo?.SplitSourceDirs?.FirstOrDefault(path => path.Contains("split_content"));
+                return split ?? BaseApkPath;
             }
             catch (Exception ex)
             {
                 ErrorDialogTool.Show(ex, "Error try to get ContentApkPath");
-                return null;
+                return BaseApkPath;
             }
         }
     }
@@ -119,8 +99,6 @@ internal static class GameApkTool
     {
         get
         {
-            // เกมยังไม่ติดตั้ง = ไม่มี version ให้อ่าน คืน 0.0.0.0 เงียบ ๆ
-            // (เดิมอ่าน CurrentPackageInfo.VersionName แล้ว NRE หลุดเป็น toast ตอนเปิดแอปครั้งแรก)
             if (CurrentPackageInfo is null)
                 return new Version(0, 0, 0, 0);
 
