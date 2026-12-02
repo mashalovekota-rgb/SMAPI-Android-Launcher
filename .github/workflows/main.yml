@@ -15,18 +15,16 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
-            8.0.x
             9.0.x
 
       - name: Install Android workload
         run: dotnet workload install android
 
       - name: Build APK
-        run: dotnet publish Launcher/Launcher.csproj -c Release -f net8.0-android -p:AndroidPackageFormat=apk
+        run: dotnet publish Launcher/Launcher.csproj -c Release -f net9.0-android -p:AndroidPackageFormat=apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SMAPI-Launcher-Custom
           path: Launcher/bin/Release/**/publish/*-Signed.apk
-          
